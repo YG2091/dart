@@ -78,6 +78,36 @@
 
 ---
 
+## 종목 선별과 매수·매도 판단
+
+리포트와 숫자 조회에 더해, 공시 숫자로 **어떤 종목을 언제 사고 언제 팔지** 규칙대로 판단합니다. 규칙 전체는 [references/strategy.md](references/strategy.md)에 있습니다.
+
+```
+카카오 지금 사도 돼?
+삼성전자 41000원에 샀는데 팔아야 해?
+코스피 시총 상위 100개에서 저평가 우량주 10개 골라줘
+```
+
+| 단계 | 무엇을 보나 |
+|---|---|
+| **① 거르기** | 최근 1년 치명 공시(횡령·배임, 감사의견 거절, 회생절차 등), 유상증자·CB·BW 2건 이상, 자본잠식, 영업손실 지속, 부채비율 300% 초과, 흑자인데 영업현금흐름 적자 |
+| **② 점수** | 질 30%(ROE·이익률·현금흐름·부채) · 성장 20%(누적 YoY·2년 CAGR) · 가치 30%(PER·PBR·FCF 수익률·적정가 여력) · 주주·신호 20%(자사주·배당·내부자 매매·최대주주 지분·5% 보고) |
+| **③ 등급** | A(70점 이상, 비중 최대 10%) · B(60점 이상, 5%) · C(보지 않음) · X(제외) |
+| **④ 매수** | S-RIM 매수가(초과이익 20%씩 감소 가정) 이하에서 40% → 10% 더 내리면 30% → 다음 분기 영업이익 증가 확인 뒤 30% |
+| **⑤ 매도** | 제외 사유 발생·점수 50 미만이면 전량, 적정가에서 절반·상단에서 잔량, −25% 무조건·−15%는 펀더멘털 악화 시 손절, +30% 뒤 고점 −20% 추적 손절, 임원 2명 이상 순매도면 축소 검토 |
+
+터미널에서 직접 부를 수도 있습니다.
+
+```bash
+python3 ~/.claude/skills/dart/assets/strategy.py analyze 카카오
+python3 ~/.claude/skills/dart/assets/strategy.py analyze 카카오 --avg-cost 41000 --peak 52000
+python3 ~/.claude/skills/dart/assets/strategy.py screen --market kospi --top-mcap 100 --pick 10
+```
+
+백테스트하지 않은 규칙이고 기준값은 널리 쓰이는 관행값입니다. 투자 권유가 아닙니다.
+
+---
+
 ## 쓰는 법 (설치는 한 번만)
 
 터미널이 익숙하면 방법 A, 대화로 끝내고 싶으면 방법 B를 고르면 됩니다. 준비물은 둘 다 같습니다. [opendart.fss.or.kr](https://opendart.fss.or.kr)에서 무료로 받는 DART API 키, 그리고 Python 3.9 이상입니다. 추가 패키지는 없어도 됩니다(`requests`가 깔려 있으면 그것을 씁니다).
@@ -277,6 +307,7 @@ python3 ~/.claude/skills/dart/assets/corp_registry.py 현대차
 │   ├── build_report.py         # 데이터 + 템플릿 → 리포트
 │   ├── data.example.json       # 데이터 형식(스키마) + 카카오 예시
 │   ├── price.py                # 전일 종가·52주 (KRX)
+│   ├── strategy.py             # 종목 선별·매수·매도 판단 (S-RIM, 4요인 점수, 매도 규칙 S1~S6)
 │   ├── dart_text.py            # 공시 원문 텍스트 검색 (A2b·V2b 부문 조사·검증용)
 │   ├── html2pdf.py             # 리포트 HTML → PDF (A4)
 │   ├── capture_screenshots.py  # README 스크린샷 7장 다시 찍기
@@ -288,10 +319,10 @@ python3 ~/.claude/skills/dart/assets/corp_registry.py 현대차
 │   ├── corp_codes_delisted.csv # 상장폐지·이전 종목 (안내용)
 │   ├── corp_codes_meta.json    # 목록 생성 시각·건수
 │   └── corp_aliases.csv        # 약칭 → 종목코드
-├── tests/                      # 종목 찾기·조립·MCP 서버 회귀 테스트 (python3 -m unittest discover -s tests)
+├── tests/                      # 종목 찾기·조립·MCP 서버·투자 판단 회귀 테스트 (python3 -m unittest discover -s tests)
 ├── evals/                      # 빠른 조회 평가 (질문·채점기·결과, skill-creator 형식)
 ├── investor_persona/           # 13인 투자자 철학 (investor_persona.md 한 파일, 영어)
-└── references/                 # 에이전트 프롬프트와 예외 상황 안내(종목 찾기·잠정실적·문제 해결·PDF)
+└── references/                 # 에이전트 프롬프트, 투자 전략(strategy.md), 예외 상황 안내(종목 찾기·잠정실적·문제 해결·PDF)
 ```
 </details>
 
